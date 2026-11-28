@@ -28,7 +28,6 @@ def create_post(
             created_at=datetime.now(timezone.utc),
             expires_at=post.expires_at,
         )
-
         db.add(db_post)
         db.flush()  # generates post ID without committing
 
@@ -59,5 +58,5 @@ def create_post(
 
         raise HTTPException(
             status_code=500,
-            detail="An unexpected error occurred while creating the post.",
+            detail="An unexpected error occurred while creating the post."
         )

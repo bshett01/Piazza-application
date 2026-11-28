@@ -33,7 +33,7 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     except IntegrityError as e:
         print(e)
         db.rollback()
-        raise HTTPException(status_code=409, detail="Email already registered Integrrity error")
+        raise HTTPException(status_code=409, detail="Email already registered/Duplicate registration")
     db.refresh(db_user)
     return db_user
 

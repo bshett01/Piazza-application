@@ -2,7 +2,7 @@ from fastapi import FastAPI
 
 import models
 from database import engine
-from routers import auth, profile,post
+from routers import auth, profile,post, reaction
 
 
 def create_app(db_engine=engine):
@@ -11,6 +11,7 @@ def create_app(db_engine=engine):
     app.include_router(auth.router, prefix="/auth")
     app.include_router(profile.router, prefix="/profile")
     app.include_router(post.router, prefix="/posts")
+    app.include_router(reaction.router, prefix="/posts")
 
     @app.get("/")
     def home():

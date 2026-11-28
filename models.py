@@ -37,7 +37,7 @@ class PostTopic(Base):
     __tablename__ = "post_topics"
 
     post_id = Column(Integer, ForeignKey("post.id"),primary_key=True)
-    topic_id = Column(String,  ForeignKey("topic.id"), primary_key=True)
+    topic_id = Column(Integer,  ForeignKey("topic.id"), primary_key=True)
 
 
 class Topic(Base):
@@ -46,6 +46,15 @@ class Topic(Base):
     id = Column(String, primary_key=True)
 
     topic_name = Column(String, nullable=False)
+
+
+
+class Reaction(Base):
+    __tablename__ = "reaction"
+    post_id    = Column(Integer,  ForeignKey("post.id"), primary_key=True)
+    author_id   = Column(Integer,  ForeignKey("users.id"), primary_key=True)
+    reaction_value  =  Column(String,  nullable=False)
+    
 
 
 

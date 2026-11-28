@@ -13,5 +13,5 @@ def get_profile(current_user: models.User = Depends(get_current_user)):
         
       
         "email": current_user.email,
-        "id": current_user.id,
+        "id": current_user.id
     }
