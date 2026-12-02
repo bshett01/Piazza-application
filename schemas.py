@@ -2,7 +2,6 @@ from datetime import datetime, timezone
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field,field_validator,ConfigDict
 
-ALLOWED_TOPICS = {"Politics", "Health", "Sport", "Tech"}
 
 # Request body for registration.
 class UserCreate(BaseModel):
@@ -46,25 +45,7 @@ class PostCreate(BaseModel):
             raise ValueError("Title and body must contain non-whitespace text")
         return value
     
-    @field_validator("topics")
-    @classmethod
-    def validate_topics(cls, topics: list[str]) -> list[str]:
 
-        normalized_topics = []
-
-        for topic in topics:
-
-            if topic not in ALLOWED_TOPICS:
-                raise ValueError(
-                    f"'{topic}' is not a valid topic. "
-                    f"Allowed topics: {', '.join(ALLOWED_TOPICS)}"
-                )
-
-            normalized_topics.append(topic)
-
-        return normalized_topics
-
-    
     @field_validator("expires_at")
     @classmethod
     def validate_expiry(cls, value):
@@ -82,7 +63,9 @@ class PostResponse(BaseModel):
     status: str
     created_at: datetime
     expires_at: datetime
-
+    like_count: int
+    dislike_count: int
+    topics: list[str]
     model_config = ConfigDict(from_attributes=True)
     
 

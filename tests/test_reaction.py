@@ -6,7 +6,7 @@ import pytest
 from routers.auth import login
 from security import ALGORITHM, SECRET_KEY, hash_password, verify_password
 from tests.test_post import create_post, OLGA_POST, NICK_POST, MARY_POST
-from tests.test_auth import register_user,login_user, get_token, OLGA, NICK, MARY, NESTOR   
+from tests.test_auth import register_user,login_user, get_token, OLGA, NICK, MARY, NESTOR, test_tc01_register_four_users
 
 
 
@@ -22,6 +22,28 @@ def react_to_post(client, token, post_id, reaction_value):
     )
     assert response.status_code == 200
     return response
+
+def setup_reaction_scenario(client):
+    test_tc01_register_four_users(client)
+
+    mary_post = create_post(client,get_token(client, MARY),MARY_POST,).json()
+    nick_post = create_post(client,get_token(client, NICK),NICK_POST, ).json()
+    mary_post_id = mary_post["id"]
+    nick_post_id = nick_post["id"]
+     # Olga likes Mary's post
+    client.put(f"/posts/{mary_post_id}/reaction",headers={"Authorization": f"Bearer {get_token(client, OLGA)}"},json={"value": "like"},)
+
+    # Nick likes Mary's post
+    client.put( f"/posts/{mary_post_id}/reaction", headers={"Authorization": f"Bearer {get_token(client, NICK)}" },json={"value": "like"}, )
+
+    # Nestor dislikes Mary's post
+    client.put(f"/posts/{mary_post_id}/reaction",headers={"Authorization": f"Bearer {get_token(client, NESTOR)}" },json={"value": "dislike"}, )
+
+    # Nestor likes Nick's post
+    client.put( f"/posts/{nick_post_id}/reaction",  headers={ "Authorization": f"Bearer {get_token(client, NESTOR)}" },json={"value": "like"},)
+
+    return mary_post_id, nick_post_id
+
 
 
 # ---------------------------
@@ -78,7 +100,34 @@ def test_TC09_Nestor_reacts_to_Nick_and_Marys_post(client):
     # Nestor reacts to Nick's post
     response = react_to_post(client, nestor_token, nick_post_id, "dislike")
     assert response.status_code == 200
+   
 
 
 
+def test_TC10_counts_show_mary_two_likes_one_dislike_and_nick_one_like(client):
+    mary_post_id, nick_post_id = setup_reaction_scenario(client)
 
+    # create reactions needed for this scenario
+
+    response = client.get(
+        f"/posts/{mary_post_id}",
+        headers={
+            "Authorization": f"Bearer {get_token(client, MARY)}"
+        }
+    )
+    assert response.status_code == 200
+    print(response.json(),"Mary post reaction response")
+    mary_post = response.json()
+    assert mary_post[0]["like_count"] == 2
+    assert mary_post[0]["dislike_count"] == 1   
+    
+
+def test_TC11_mary_cannot_react_to_her_own_post(client):
+    register_user(client, MARY)
+    post = create_post(client, get_token(client, MARY), MARY_POST)
+    post_id=post.json()["id"]
+    response = client.put(f"/posts/{post_id}/reaction",headers={"Authorization": f"Bearer {get_token(client, MARY)}"},json={"value": "like"},)
+    response_json = response.json()
+    assert response.status_code == 403
+
+    

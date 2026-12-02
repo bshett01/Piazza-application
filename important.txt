@@ -1,9 +1,9 @@
 python -c "import secrets; print(secrets.token_hex(32))"
 
-$env:JWT_SECRET = "4662b7e7e73ebaa966c355049c9a1ca8cb6040b596e24fd45c51b4cef4fa266a"
+$env:JWT_SECRET = "9b6e1d64b5ceb3780cadd0c6ef8942cdfcbb7f125cfd3ec4ae483d795642af45"
 
 
-sqlite3 -bail university.db ".read setup_students.sql"
+sqlite3 -bail topic.db ".read set_up_topic.sql"
 
 
 python -m pytest -q

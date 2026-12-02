@@ -29,12 +29,13 @@ class Post(Base):
     title = Column(String,  nullable=False)
     status = Column(String, nullable=False, default="Live")
     body = Column(String, nullable=False)
-    created_at = Column(DateTime, nullable=False, server_default=func.now())
-    expires_at = Column(DateTime,  nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    expires_at = Column(DateTime(timezone=True),  nullable=False)
+    like_count = Column(Integer, nullable=False, default=0)
+    dislike_count = Column(Integer, nullable=False, default=0)
     
-
 class PostTopic(Base):
-    __tablename__ = "post_topics"
+    __tablename__ = "post_topic"
 
     post_id = Column(Integer, ForeignKey("post.id"),primary_key=True)
     topic_id = Column(Integer,  ForeignKey("topic.id"), primary_key=True)

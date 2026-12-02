@@ -10,6 +10,7 @@ from sqlalchemy.orm import sessionmaker
 
 from application import create_app
 from database import get_db
+import models
 
 
 @pytest.fixture
@@ -20,6 +21,19 @@ def client(tmp_path):
     )
     sessions = sessionmaker(bind=engine)
     app = create_app(engine)
+     # Seed topics
+    with sessions() as session:
+        session.add(models.Topic(
+            id="1",
+            topic_name="Tech"
+        ))
+
+        session.add(models.Topic(
+            id="2",
+            topic_name="Health"
+        ))
+
+        session.commit()
 
     def override_db():
         with sessions() as session:

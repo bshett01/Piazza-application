@@ -12,6 +12,7 @@ def create_app(db_engine=engine):
     app.include_router(profile.router, prefix="/profile")
     app.include_router(post.router, prefix="/posts")
     app.include_router(reaction.router, prefix="/posts")
+    
 
     @app.get("/")
     def home():

@@ -10,7 +10,7 @@ import schemas
 from database import get_db
 from security import  get_current_user
 from datetime import datetime, timezone
-
+from utils import update_reaction_counts,as_utc,utc_now
 router = APIRouter()
 
 
@@ -33,9 +33,14 @@ def set_reaction(
     # Authors cannot react to their own posts
     if int(post.author_id) == current_user.id:
         raise HTTPException(status_code=403,detail="You cannot react to your own post")
-    
+
+
     # Check whether post has expired
-    if post.expires_at <=  datetime.utcnow() or post.status != "Live":
+    if as_utc(post.expires_at) <= utc_now() :
+        #if status is not already expired, update it to expired
+        if post.status != "Expired":
+            post.status = "Expired"
+            db.commit()
         raise HTTPException(
         status_code=409,
         detail="Cannot react to an expired post"
@@ -52,24 +57,21 @@ def set_reaction(
             # Same reaction -> do nothing
             if existing_reaction.reaction_value == reaction.value:
                 return {"message": "Reaction already exists"}
+            
             # Different reaction -> update
             existing_reaction.reaction_value = reaction.value
+            
+        else:
+            #Create new reaction
+            db_reaction=models.Reaction(author_id=current_user.id,post_id=post_id,reaction_value=reaction.value)
+            db.add(db_reaction)
 
-            db.commit()
-            db.refresh(existing_reaction)
+        #Push changes to DB session before counting
+        db.flush()
 
-            return {"message": "updated reaction counts"}
-
-        # First reaction for this post
-        db_reaction = models.Reaction(
-            author_id=current_user.id,
-            post_id=post_id,
-            reaction_value=reaction.value,
-        )
-
-        db.add(db_reaction)
+        # Update reaction count in Post table
+        update_reaction_counts(db, post_id)
         db.commit()
-        db.refresh(db_reaction)
 
         return {"message": "updated reaction counts"}
 
