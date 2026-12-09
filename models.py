@@ -31,31 +31,33 @@ class Post(Base):
     body = Column(String, nullable=False)
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
     expires_at = Column(DateTime(timezone=True),  nullable=False)
-    like_count = Column(Integer, nullable=False, default=0)
-    dislike_count = Column(Integer, nullable=False, default=0)
-    
+
+
+
 class PostTopic(Base):
     __tablename__ = "post_topic"
 
     post_id = Column(Integer, ForeignKey("post.id"),primary_key=True)
     topic_id = Column(Integer,  ForeignKey("topic.id"), primary_key=True)
 
-
 class Topic(Base):
     __tablename__ = "topic"
 
-    id = Column(String, primary_key=True)
+    id = Column(Integer, primary_key=True,index=True)
 
     topic_name = Column(String, nullable=False)
-
-
 
 class Reaction(Base):
     __tablename__ = "reaction"
     post_id    = Column(Integer,  ForeignKey("post.id"), primary_key=True)
     author_id   = Column(Integer,  ForeignKey("users.id"), primary_key=True)
     reaction_value  =  Column(String,  nullable=False)
-    
 
+class Comment(Base):
+    __tablename__ = "comment"
+    id = Column(Integer, primary_key=True, index=True)
+    post_id = Column(Integer, ForeignKey("post.id"), nullable=False)
+    author_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    comment = Column(String, nullable=False)
 
 

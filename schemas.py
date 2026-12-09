@@ -66,6 +66,7 @@ class PostResponse(BaseModel):
     like_count: int
     dislike_count: int
     topics: list[str]
+    comments: list[str]
     model_config = ConfigDict(from_attributes=True)
     
 
@@ -80,5 +81,23 @@ class ReactionCreateOrUpdate(BaseModel):
 
 class ReactionResponse(BaseModel):
     message: str
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CommentCreate(BaseModel):
+    comment: str = Field(min_length=1)
+
+    @field_validator("comment")
+    @classmethod
+    def validate_not_blank(cls, value: str):
+        if not value.strip():
+            raise ValueError("Comment must contain non-whitespace text")
+        return value
+
+class CommentResponse(BaseModel):
+    id: int
+    comment: str
+    author_id: int
+    post_id: int
     model_config = ConfigDict(from_attributes=True)
 

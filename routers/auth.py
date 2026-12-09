@@ -14,7 +14,6 @@ router = APIRouter()
 def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     # Check whether another user already has this email.
     existing_user = db.query(models.User).filter(models.User.email == user.email).first()
-    print(existing_user)
     if existing_user is not None:
         raise HTTPException(status_code=409, detail="Email already registered")
 

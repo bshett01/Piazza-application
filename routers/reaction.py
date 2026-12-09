@@ -10,7 +10,7 @@ import schemas
 from database import get_db
 from security import  get_current_user
 from datetime import datetime, timezone
-from utils import update_reaction_counts,as_utc,utc_now
+from utils import as_utc,utc_now
 router = APIRouter()
 
 
@@ -69,8 +69,6 @@ def set_reaction(
         #Push changes to DB session before counting
         db.flush()
 
-        # Update reaction count in Post table
-        update_reaction_counts(db, post_id)
         db.commit()
 
         return {"message": "updated reaction counts"}

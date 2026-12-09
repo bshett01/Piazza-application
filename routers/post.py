@@ -1,6 +1,5 @@
-from time import timezone
-from typing import List
-
+import typing
+from sqlalchemy import func
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -8,9 +7,9 @@ import models
 import schemas
 from database import get_db
 from security import  get_current_user
-from datetime import datetime, timezone
-from utils import get_valid_topics,utc_now
+from utils import get_valid_topics,utc_now,build_post_response
 from fastapi import Query
+from collections import defaultdict
 router = APIRouter()
 
 
@@ -22,7 +21,7 @@ def create_post(
 ):
     try:
         # get valid topics from the database
-        db_topics: List[models.Topic] = get_valid_topics(post.topics, db)
+        db_topics: typing.List[models.Topic] = get_valid_topics(post.topics, db)
         # Create Post
         db_post = models.Post(
             author_id=current_user.id,
@@ -52,9 +51,10 @@ def create_post(
                 "status": db_post.status,
                 "created_at": db_post.created_at,
                 "expires_at": db_post.expires_at,
-                "like_count": db_post.like_count,
-                "dislike_count": db_post.dislike_count,
-                "topics": [t.topic_name for t in db_topics]
+                "like_count": 0,
+                "dislike_count": 0,
+                "topics": [t.topic_name for t in db_topics],
+                "comments": []
                 }
 
     except HTTPException:
@@ -86,56 +86,78 @@ def get_posts(
     status: str | None =  Query(default=None),
     current_user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
-):
-    result = []
+    ):
+    valid_statuses = ["Live", "Expired"]
+    try:
 
-    # Set status to expiry if expires_at of posts is less than current time
-    now = utc_now()
-    db.query(models.Post).filter(models.Post.expires_at <= now,models.Post.status != "Expired").update({"status": "Expired"},synchronize_session=False)
-    db.commit()
-
-    # Join Post, PostTopic, and Topic tables to filter posts by topics
-    posts = db.query(models.Post)
-    if topics:
-        posts = (
-            posts
-            .join(
-                models.PostTopic,
-                models.Post.id == models.PostTopic.post_id,
+        #Check filters are valid
+        if topics:
+            valid_topics = get_valid_topics(topics, db)
+        if status and status not in valid_statuses:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Invalid status: {status}. Valid statuses are: {', '.join(valid_statuses)}",
             )
-            .join(
-                models.Topic,
-                models.PostTopic.topic_id == models.Topic.id,
+        
+        # Mark expired posts
+        now = utc_now()
+
+        db.query(models.Post).filter(
+            models.Post.expires_at <= now,
+            models.Post.status != "Expired",
+        ).update(
+            {"status": "Expired"},
+            synchronize_session=False,
+        )
+
+        db.commit()
+
+        # Base query
+        posts_query = db.query(models.Post)
+
+        # Filter by topics
+        if topics:
+            posts_query = (
+                posts_query
+                .join(
+                    models.PostTopic,
+                    models.Post.id == models.PostTopic.post_id,
+                )
+                .join(
+                    models.Topic,
+                    models.PostTopic.topic_id == models.Topic.id,
+                )
+                .filter(models.Topic.topic_name.in_(topics))
+                .distinct()
             )
-            .filter(models.Topic.topic_name.in_(topics))
+
+        # Filter by status
+        if status:
+            if status == "Live":
+                posts_query = posts_query.filter(
+                    models.Post.expires_at > now
+                )
+
+            elif status == "Expired":
+                posts_query = posts_query.filter(
+                    models.Post.expires_at <= now
+                )
+
+        posts = posts_query.all()
+
+        return build_post_response(posts, db)
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        print(e)
+
+        raise HTTPException(
+            status_code=500,
+            detail="An unexpected error occurred while retrieving posts.",
         )
-    now=utc_now()
-    if status and status.lower()=="active":
-        posts=posts.filter(models.Post.expires_at>now)
-
-    if status and status.lower()=="expired":
-            posts=posts.filter(models.Post.expires_at<=now)
-
-    for post in posts.all():
-        db_topics = ( db.query(models.Topic)
-            .join(models.PostTopic, models.Topic.id == models.PostTopic.topic_id)
-            .filter(models.PostTopic.post_id == post.id)
-            .all()
-        )
-        result.append({"id": post.id, 
-                       "title": post.title, 
-                        "body": post.body,
-                        "status": post.status,
-                        "created_at": post.created_at,
-                        "expires_at": post.expires_at, 
-                        "like_count": post.like_count, 
-                        "dislike_count": post.dislike_count, 
-                        "topics": [t.topic_name for t in db_topics]
-                       })
-    return result
-
-
-
+                    
 
 @router.get("/{post_id}", response_model=list[schemas.PostResponse],status_code=200)
 def get_post(
@@ -160,20 +182,4 @@ def get_post(
     if not post:
         raise HTTPException(status_code=404, detail="Post not found")
 
-    # Join Post, PostTopic, and Topic tables to filter posts by topics
-    db_topics = ( db.query(models.Topic)
-            .join(models.PostTopic, models.Topic.id == models.PostTopic.topic_id)
-            .filter(models.PostTopic.post_id == post.id)
-            .all()
-        )
-    result.append({"id": post.id, 
-                       "title": post.title, 
-                        "body": post.body,
-                        "status": post.status,
-                        "created_at": post.created_at,
-                        "expires_at": post.expires_at, 
-                        "like_count": post.like_count, 
-                        "dislike_count": post.dislike_count, 
-                        "topics": [t.topic_name for t in db_topics]
-                       })
-    return result
+    return build_post_response([post], db)

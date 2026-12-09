@@ -5,14 +5,3 @@ CREATE TABLE topic (
 );
 
 
-INSERT INTO topic (id,topic_name)
-VALUES (1,'Politics');
-
-INSERT INTO topic (id,topic_name)
-VALUES (2,'Health');
-
-INSERT INTO topic (id,topic_name)
-VALUES (3,'Sport');
-
-INSERT INTO topic (id,topic_name)
-VALUES (4,'Tech');

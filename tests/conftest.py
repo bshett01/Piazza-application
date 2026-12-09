@@ -33,6 +33,15 @@ def client(tmp_path):
             topic_name="Health"
         ))
 
+        session.add(models.Topic(
+                    id="3",
+                    topic_name="Sport"
+                ))
+        session.add(models.Topic(
+                    id="4",
+                    topic_name="Politics"
+                ))
+
         session.commit()
 
     def override_db():
