@@ -45,6 +45,11 @@ def as_utc(dt):
         return dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc)
 
+def get_author_name(posts: list[models.Post], db: Session):
+    author_ids={post.author_id for post in posts}
+    users=(db.query(models.User).filter(models.User.id.in_(author_ids)).all())
+    return {user.id:user.email for user in users}
+
 def get_topics_by_post(posts: list[models.Post], db: Session):
     # Fetch topics for the posts
     post_ids = [post.id for post in posts]
@@ -128,12 +133,15 @@ def build_post_response(posts: list[models.Post], db: Session):
 
     reaction_counts = get_reaction_counts(post_ids, db)
 
+    author_email=get_author_name(posts,db)
+
     result = []
 
     for post in posts:
         result.append(
             {
                 "id": post.id,
+                "author":author_email.get(post.author_id),
                 "title": post.title,
                 "body": post.body,
                 "status": post.status,

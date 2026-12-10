@@ -58,6 +58,7 @@ class PostCreate(BaseModel):
 
 class PostResponse(BaseModel):
     id: int
+    author:str
     title: str
     body: str
     status: str

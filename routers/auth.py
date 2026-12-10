@@ -42,11 +42,8 @@ def login(user_login: schemas.UserLogin, db: Session = Depends(get_db)):
     # Find the user by email.
     user = db.query(models.User).filter(models.User.email == user_login.email).first()
 
-    if user is None:
-        raise HTTPException(status_code=401, detail="Invalid email or password")
-
     # Compare the submitted password with the stored hash.
-    if not verify_password(user_login.password, user.hashed_password):
+    if not user or not verify_password(user_login.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
     # Put the user's email in the token subject.

@@ -1,9 +1,8 @@
 
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-
+from sqlalchemy.exc import IntegrityError 
 import models
 from routers import post
 import schemas
@@ -72,14 +71,15 @@ def set_reaction(
         db.commit()
 
         return {"message": "updated reaction counts"}
+    
 
-    except Exception as e:
+    except IntegrityError:
         db.rollback()
-        
-        print(e)
-
         raise HTTPException(
             status_code=422,
             detail="Invalid request data or reaction value"
            
         )
+    except Exception:
+        db.rollback()
+        raise

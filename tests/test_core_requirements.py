@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta, timezone
-from  helpers import auth_header, utc_now,register_user,register_users,login_user,get_token,create_post,react_to_post,add_comment
+from  helpers import auth_header, utc_now,register_user,register_users,login_user,get_token,create_post,react_to_post,add_comment,olga_post,mary_post,nestor_post,nick_post
 from security import ALGORITHM, SECRET_KEY, hash_password, verify_password
 import pytest
 import time
@@ -16,32 +16,6 @@ MARY = { "email": "Mary@example.com", "password": "secret12345"}
 NESTOR = { "email": "Nestor@example.com", "password": "secret123456"}
 
 USERS=[OLGA, NICK, MARY, NESTOR]
-
-OLGA_POST= {
-  "title": "Cloud computing discussion",
-  "body": "What are the advantages of containers?",
-  "topics": [
-    "Tech"
-  ],
-  "expires_at": (utc_now() + timedelta(days=1)).isoformat()
-}
-
-NICK_POST= {
-  "title": "Machine Learning",
-  "body": "What is supervised learning?",
-  "topics": [
-    "Tech"
-  ],
-  "expires_at": (utc_now() + timedelta(days=1)).isoformat()
-}
-MARY_POST= {
-  "title": "Object Oriented Programming",
-  "body": "What is abstraction in OOP?",
-  "topics": [
-    "Tech"
-  ],
-  "expires_at": (utc_now() + timedelta(days=1)).isoformat()
-}
 
 # ---------------------------
 # Tests
@@ -81,7 +55,7 @@ def test_tc04_olga_create_techpost_with_expirytimestamp(client):
     #Login Olga and get token
     token = get_token(client, OLGA)
     #Create a post with expiry timestamp
-    post = create_post(client, token, OLGA_POST)
+    post = create_post(client, token, olga_post())
     assert post.status_code == 201
 
 def test_tc05_nick_create_techpost(client):
@@ -91,7 +65,7 @@ def test_tc05_nick_create_techpost(client):
     #Login Nick and get token
     token = get_token(client, NICK)
     #Create a post with expiry timestamp
-    post = create_post(client, token, NICK_POST)
+    post = create_post(client, token, nick_post())
     assert post.status_code == 201
 
 
@@ -100,15 +74,15 @@ def test_tc06_mary_create_techpost(client):
     register = register_user(client, MARY)
     assert register.status_code == 201
     #login mary and get token and create a post
-    post=create_post(client, get_token(client, MARY), MARY_POST)
+    post=create_post(client, get_token(client, MARY), mary_post())
     assert post.status_code == 201
   
 
 def test_tc07_Tech_browse_three_posts(client):
     register_users(client,OLGA,NICK,MARY)
-    create_post(client, get_token(client, OLGA), OLGA_POST)
-    create_post(client, get_token(client, NICK), NICK_POST)
-    create_post(client, get_token(client, MARY), MARY_POST) 
+    create_post(client, get_token(client, OLGA), olga_post())
+    create_post(client, get_token(client, NICK), nick_post())
+    create_post(client, get_token(client, MARY), mary_post()) 
     # Browse posts with topic "Tech"
     token= get_token(client, OLGA)
     response = client.get("/posts", params={"topics": "Tech"}, headers= auth_header(get_token(client, OLGA)))
@@ -119,12 +93,8 @@ def test_tc07_Tech_browse_three_posts(client):
         assert "Tech" in post["topics"]
         assert post["dislike_count"] == 0
         assert post["like_count"] == 0
-        # if cooments are rerturned, check that they are empty pending implementation of comments
-
-
-
-
-
+        assert post["comments"]==[]
+  
 
 
 @pytest.fixture
@@ -134,10 +104,10 @@ def reaction_scenario(client):
     nick_token = get_token(client, NICK)
     olga_token = get_token(client, OLGA)
     nestor_token = get_token(client, NESTOR)
-    mary_post = create_post(client,mary_token, MARY_POST,).json()
-    nick_post = create_post(client,nick_token, NICK_POST,).json()
-    mary_post_id = mary_post["id"]
-    nick_post_id = nick_post["id"]
+    marys_post = create_post(client,mary_token, mary_post(),).json()
+    nicks_post = create_post(client,nick_token, nick_post(),).json()
+    mary_post_id = marys_post["id"]
+    nick_post_id = nicks_post["id"]
 
     react_to_post(client,olga_token,mary_post_id,"like",)
 
@@ -159,7 +129,7 @@ def test_TC08_Nick_and_Olga_like_Marys_post(client):
     register_users(client,OLGA,NICK,MARY)
 
     # Mary creates a post
-    post = create_post(client, get_token(client, MARY), MARY_POST)
+    post = create_post(client, get_token(client, MARY), mary_post())
     post_id=post.json()["id"]
 
     # Nick reacts to Mary's post
@@ -176,11 +146,11 @@ def test_TC09_Nestor_reacts_to_Nick_and_Marys_post(client):
     register_users(client,NICK,MARY,NESTOR)
 
     # Mary creates a post
-    post = create_post(client, get_token(client, MARY), MARY_POST)
+    post = create_post(client, get_token(client, MARY), mary_post())
     mary_post_id=post.json()["id"]
 
     # Nick creates a post
-    post = create_post(client, get_token(client, NICK), NICK_POST)
+    post = create_post(client, get_token(client, NICK), nick_post())
     nick_post_id=post.json()["id"]
 
     # nestor reacts to Mary's post
@@ -202,21 +172,21 @@ def test_TC10_counts_show_mary_two_likes_one_dislike_and_nick_one_like(client,re
         headers=auth_header(get_token(client, MARY))
     )
     assert mary_response.status_code == 200
-    mary_post = mary_response.json()[0]
-    assert mary_post["like_count"] == 2
-    assert mary_post["dislike_count"] == 1   
+    marys_post = mary_response.json()[0]
+    assert marys_post["like_count"] == 2
+    assert marys_post["dislike_count"] == 1   
 
     nick_response = client.get(
         f"/posts/{nick_post_id}",headers=auth_header(get_token(client, NICK)))
     assert nick_response.status_code == 200
-    nick_post = nick_response.json()[0]
-    assert nick_post["like_count"] == 1
-    assert nick_post["dislike_count"] == 0
+    nicks_post = nick_response.json()[0]
+    assert nicks_post["like_count"] == 1
+    assert nicks_post["dislike_count"] == 0
 
 
 def test_TC11_mary_cannot_react_to_her_own_post(client):
     register_user(client, MARY)
-    post = create_post(client, get_token(client, MARY), MARY_POST)
+    post = create_post(client, get_token(client, MARY), mary_post())
     post_id=post.json()["id"]
     response = client.put(f"/posts/{post_id}/reaction",headers=auth_header(get_token(client, MARY)),json={"value": "like"},)
     response_json = response.json()
@@ -227,7 +197,7 @@ def test_TC12_Nick_Olga_add_tw0_comments_to_Marys_post(client):
     #register users
     register_users(client,OLGA,NICK,MARY)
     # Mary creates a post
-    post = create_post(client, get_token(client, MARY), MARY_POST)
+    post = create_post(client, get_token(client, MARY), mary_post())
     post_id=post.json()["id"]
 
     # Nick adds a comment to Mary's post
@@ -246,35 +216,100 @@ def test_TC13_browsing_returns_correct_reaction_comments_count(client,reaction_s
     response = client.get("/posts", params={"topics": "Tech"}, headers= auth_header(get_token(client, MARY)))
     assert response.status_code == 200
     posts = response.json()
-    mary_post = next((post for post in posts if post["id"] == mary_post_id), None)
-    assert mary_post["like_count"] == 2
-    assert mary_post["dislike_count"] == 1
-    assert len(mary_post["comments"]) == 2
+    marys_post = next((post for post in posts if post["id"] == mary_post_id), None)
+    assert marys_post["like_count"] == 2
+    assert marys_post["dislike_count"] == 1
+    assert len(marys_post["comments"]) == 2
 
 
+def test_TC14_Nestor_create_health_post(client):
+    #register nestor
+    register = register_user(client, NESTOR)
+    assert register.status_code == 201
+    #login nESTOR and get token and create a post
+    post=create_post(client, get_token(client, NESTOR), nestor_post())
+    assert post.status_code == 201
+
+
+def test_TC15_Health_post_browsing(client):
+    #register nestor
+    register = register_user(client, NESTOR)
+    assert register.status_code == 201
+    #login nESTOR and get token and create a post
+    post=create_post(client, get_token(client, NESTOR), nestor_post())
+    assert post.status_code == 201
+    response=client.get("/posts",params={"topic":"Health"},headers=auth_header(get_token(client, NESTOR)))
+    assert response.status_code==200
+    posts=response.json()
+
+def test_TC16_Mary_comment_on_Nestor_live_post(client):
+    #register nestor
+        register_users(client,MARY,NESTOR)
+        #login nESTOR and get token and create a post
+        post=create_post(client, get_token(client, NESTOR), nestor_post()).json()
+        #retrieve post id
+        post_id=post["id"]
+        #Mary comment to the post
+        response=add_comment(client, get_token(client, MARY),post_id, "Useful post!")
+        assert response.status_code == 201
+        
 
 def test_TC17_Marys_attempt_to_react_expiry_post_rejected(client):
     register_users(client,NICK,MARY)
-    # Mary creates a post with expiry timestamp in the past
-    short_lived_post_data = {
-        "title": "Expired Post",
+    short_lived_Tech_post_data = {
+        "title": "Expired Tech Post",
         "body": "This post has expired.",
         "topics": ["Tech"],
-        "expires_at": (utc_now() + timedelta(seconds=1)).isoformat()  # Expired 10 seconds ago
+        "expires_at": (utc_now() + timedelta(seconds=2)).isoformat()  
     }
-    post = create_post(client, get_token(client, NICK), short_lived_post_data)
-    time.sleep(2)  # Wait for the post to expire
+    # Mary creates a post with expiry timestamp in the past i.e short_lived_Tech_post_data
+    post = create_post(client, get_token(client, NICK), short_lived_Tech_post_data)
+    assert post.status_code == 201
+    time.sleep(3)  # Wait for the post to expire
     post_id=post.json()["id"]
-
     # Mary attempts to react to her own expired post
     response = react_to_post(client, get_token(client, MARY), post_id, "like")
     assert response.status_code == 409
 
+def test_TC18_Expired_Health_Post_is_readable(client):
+    register_users(client,MARY)
+    short_lived_Health_post_data = {
+        "title": "Expired Health Post",
+        "body": "This post has expired.",
+        "topics": ["Health"],
+        "expires_at": (utc_now() + timedelta(seconds=2)).isoformat()  
+    }
+    # Mary creates a post with expiry timestamp in the past i.e short_lived_Health_post_data
+    post = create_post(client, get_token(client, MARY), short_lived_Health_post_data)
+    post_id=post.json()["id"]
+    comment_response=add_comment(client, get_token(client, MARY),post_id, "I enjoyed writing this!")
+    assert comment_response.status_code in [200, 201]
+    time.sleep(2)  # Wait for the post to expire
+    #retrieve post by postid
+    response = client.get(f"/posts/{post_id}",headers=auth_header(get_token(client, MARY)))
+    body=response.json()[0]
+    assert body["status"] == "Expired"
+    assert "I enjoyed writing this!" in body["comments"]
+
 def test_TC19_search_expiredpost_sport_topic_returns_no_results(client):
     register_users(client,MARY)
-    create_post(client, get_token(client, MARY), MARY_POST)
+    create_post(client, get_token(client, MARY), mary_post())
     response=client.get("/posts", params={"topics": "Sport", "status": "Expired"}, headers= auth_header(get_token(client, MARY)))
+    assert response.status_code == 200
     assert response.json()==[]
 
 
-   
+
+def test_TC20_marys_post_is_most_active_tech_post(client,reaction_scenario):
+    # Create the scenario where Mary and Nicks post get reactions
+    mary_post_id=reaction_scenario["mary_post_id"]
+    # Call API for most active post 
+    response=client.get("/topics/Tech/most-active",headers=auth_header(get_token(client,MARY)))
+    assert response.status_code==200
+    posts=response.json()
+    #compare against Marys post
+    assert len(posts)==1
+    post=posts[0]
+    assert post["id"]== mary_post_id
+    assert post["like_count"]==2
+    assert post["dislike_count"]==1

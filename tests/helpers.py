@@ -5,14 +5,48 @@ def utc_now():
     return datetime.now(timezone.utc)
 
 
-def create_post_payload(title, body):
+def olga_post():
     return {
-        "title": title,
-        "body": body,
-        "topics": ["Tech"],
-        "expires_at": (
-            utc_now() + timedelta(days=1)
-        ).isoformat(),
+        "title": "Cloud computing discussion",
+         "body": "What are the advantages of containers?",
+         "topics": [
+           "Tech"
+         ],
+         "expires_at": (utc_now() + timedelta(days=1)).isoformat()
+    }
+
+
+def nick_post():
+    return {
+        "title": "Machine Learning",
+          "body": "What is supervised learning?",
+          "topics": [
+            "Tech"
+          ],
+          "expires_at": (utc_now() + timedelta(days=1)).isoformat()
+    }
+
+
+def mary_post():
+    return {
+        "title": "Object Oriented Programming",
+         "body": "What is abstraction in OOP?",
+         "topics": [
+           "Tech"
+         ],
+         "expires_at": (utc_now() + timedelta(days=1)).isoformat()
+    }
+
+
+
+def nestor_post():
+    return {
+        "title": "COVID-19",
+          "body": "What happend in 2020?",
+          "topics": [
+            "Health"
+          ],
+          "expires_at": (utc_now() + timedelta(days=1)).isoformat()
     }
 
 

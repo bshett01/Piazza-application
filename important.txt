@@ -1,6 +1,6 @@
 python -c "import secrets; print(secrets.token_hex(32))"
 
-$env:JWT_SECRET = "8410b31cb7894037578fc4e46d26da5c1a173688b5d1726bff0382fbe8564393"
+$env:JWT_SECRET = "099935eda24aa2209904b1d762c5a1a62e2941c40c7b5f5383b8fb33711709b2"
 
 
 sqlite3 -bail comment.db ".read set_up_comment.sql"

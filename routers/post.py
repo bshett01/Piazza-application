@@ -22,6 +22,9 @@ def create_post(
     try:
         # get valid topics from the database
         db_topics: typing.List[models.Topic] = get_valid_topics(post.topics, db)
+        #   get user details
+        author=db.query(models.User).filter(models.User.id==current_user.id).first()
+
         # Create Post
         db_post = models.Post(
             author_id=current_user.id,
@@ -46,6 +49,7 @@ def create_post(
         db.refresh(db_post)
 # Return the post details along with the associated topics
         return {"id": db_post.id,
+                "author":author.email,
                 "title": db_post.title,
                 "body": db_post.body,
                 "status": db_post.status,

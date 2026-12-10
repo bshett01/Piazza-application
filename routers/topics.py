@@ -30,36 +30,22 @@ def get_most_active_posts(
     now = utc_now()
     db.query(models.Post).filter(models.Post.expires_at <= now,models.Post.status != "Expired").update({"status": "Expired"},synchronize_session=False)
     db.commit()
-
-    
-
-    try:
-        # Retreive live posts for the given topic
-        posts = (
+    # Retreive live posts for the given topic
+    posts = (
             db.query(models.Post)
             .join(models.PostTopic, models.Post.id == models.PostTopic.post_id)
             .join(models.Topic, models.PostTopic.topic_id == models.Topic.id)
             .filter(models.Topic.topic_name == topic, models.Post.status == "Live").all()
         )
 
-        if not posts:
-            return []
-        post_ids = [post.id for post in posts]
-        reaction_counts = get_reaction_counts(post_ids, db)
+    if not posts:
+        return []
+    post_ids = [post.id for post in posts]
+    reaction_counts = get_reaction_counts(post_ids, db)
       
 
-        #choose the post with the highest number of reactions
-        winner_post = max(posts, key=lambda post:( reaction_counts[post.id]["like"] + reaction_counts[post.id]["dislike"], #activity is defined as the sum of likes and dislikes
+    #choose the post with the highest number of reactions
+    winner_post = max(posts, key=lambda post:( reaction_counts[post.id]["like"] + reaction_counts[post.id]["dislike"], #activity is defined as the sum of likes and dislikes
                         post.created_at,#newest timestamp
                         -post.id)  ) #lowest post id in case of tie
-        return build_post_response([winner_post], db)
-    except Exception as e:
-        db.rollback()
-        
-        print(e)
-
-        raise HTTPException(
-            status_code=422,
-            detail="Invalid request data"
-           
-        )
+    return build_post_response([winner_post], db)
