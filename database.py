@@ -1,10 +1,15 @@
 from pathlib import Path
-
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 # Store users in a local SQLite file called auth.db.
-DATABASE_PATH = Path(__file__).resolve().parent / "piazza_app.db"
+DATABASE_PATH = Path(
+    os.getenv(
+        "DATABASE_PATH",
+        str(Path(__file__).resolve().parent / "piazza_app.db")
+    )
+)
 DATABASE_URL = f"sqlite:///{DATABASE_PATH}"
 
 engine = create_engine(
