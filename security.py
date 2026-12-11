@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 import models
 from database import get_db
 # Read the same secret on each restart; never commit its value.
-SECRET_KEY = os.environ("JWT_SECRET")
+SECRET_KEY = os.environ["JWT_SECRET"]
 
 if len(SECRET_KEY) < 32:
     raise RuntimeError("JWT_SECRET must contain at least 32 characters")
