@@ -254,7 +254,7 @@ def test_TC16_Mary_comment_on_Nestor_live_post(client):
         assert response.status_code == 201
         
 
-def test_TC17_Marys_attempt_to_react_expiry_post_rejected(client):
+def test_TC17b_Marys_attempt_to_react_expired_post_rejected(client):
     register_users(client,NICK,MARY)
     short_lived_Tech_post_data = {
         "title": "Expired Tech Post",

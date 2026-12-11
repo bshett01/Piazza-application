@@ -2,7 +2,7 @@ from fastapi import FastAPI
 
 import models
 from database import engine,SessionLocal
-from routers import auth, comment, profile,post, reaction,topics
+from routers import auth, comment, profile,post, reaction,topics,health
 from utils import seed_topics
 
 
@@ -19,7 +19,8 @@ def create_app(db_engine=engine):
     app.include_router(post.router, prefix="/posts")
     app.include_router(reaction.router, prefix="/posts")
     app.include_router(comment.router, prefix="/posts")
-    app.include_router(topics.router, prefix="")
+    app.include_router(topics.router, prefix="/topics")
+    app.include_router(health.router, prefix="/health")
     
 
     @app.get("/")

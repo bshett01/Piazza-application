@@ -9,7 +9,7 @@ from utils import as_utc,utc_now,get_reaction_counts,build_post_response
 router = APIRouter()
 
 
-@router.get( "/topics/{topic}/most-active",
+@router.get( "/{topic}/most-active",
     response_model=list[schemas.PostResponse],
     status_code=200)
 def get_most_active_posts(
