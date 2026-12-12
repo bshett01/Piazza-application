@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: piazza-api
+spec:
+  replicas: 1
+
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: piazza-api
+
+  template:
+    metadata:
+      labels:
+        app: piazza-api
+
+    spec:
+      containers:
+      - name: piazza-api
+        image: YOUR_DOCKERHUB_USERNAME/piazza-api:v1
+
+        ports:
+        - containerPort: 8000
+
+        env:
+        - name: DATABASE_PATH
+          value: /data/piazza_app.db
+
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: piazza-secret
+              key: JWT_SECRET
+
+        volumeMounts:
+        - name: sqlite-storage
+          mountPath: /data
+
+      volumes:
+      - name: sqlite-storage
+        persistentVolumeClaim:
+          claimName: piazza-pvc
