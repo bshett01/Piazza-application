@@ -25,6 +25,6 @@ def create_app(db_engine=engine):
 
     @app.get("/")
     def home():
-        return {"message": "Week 4 auth API is running"}
+        return { "Piazza API Version 2 is running"}
 
     return app
