@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
       - name: piazza-api
-        image: YOUR_DOCKERHUB_USERNAME/piazza-api:v1
+        image: YOUR_DOCKERHUB_USERNAME/piazza-api:v3
 
         ports:
         - containerPort: 8000
