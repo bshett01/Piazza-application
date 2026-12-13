@@ -82,13 +82,15 @@ class ReactionCreateOrUpdate(BaseModel):
 
 class ReactionResponse(BaseModel):
     message: str
+    like_count:int
+    dislike_count:int
     model_config = ConfigDict(from_attributes=True)
 
 
 class CommentCreate(BaseModel):
-    comment: str = Field(min_length=1)
+    body: str = Field(min_length=1)
 
-    @field_validator("comment")
+    @field_validator("body")
     @classmethod
     def validate_not_blank(cls, value: str):
         if not value.strip():
@@ -97,8 +99,9 @@ class CommentCreate(BaseModel):
 
 class CommentResponse(BaseModel):
     id: int
-    comment: str
+    body: str
     author_id: int
     post_id: int
+    created_at:datetime
     model_config = ConfigDict(from_attributes=True)
 

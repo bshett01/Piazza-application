@@ -9,7 +9,7 @@ import schemas
 from database import get_db
 from security import  get_current_user
 from datetime import datetime, timezone
-from utils import as_utc,utc_now
+from utils import as_utc,utc_now,get_reaction_counts
 router = APIRouter()
 
 
@@ -28,12 +28,7 @@ def set_reaction(
     if not post:
         raise HTTPException(status_code=404,detail="Post not found")
 
-
-    # Authors cannot react to their own posts
-    if int(post.author_id) == current_user.id:
-        raise HTTPException(status_code=403,detail="You cannot react to your own post")
-
-
+    
     # Check whether post has expired
     if as_utc(post.expires_at) <= utc_now() :
         #if status is not already expired, update it to expired
@@ -45,6 +40,12 @@ def set_reaction(
         detail="Cannot react to an expired post"
     )
 
+    # Authors cannot react to their own posts
+    if int(post.author_id) == current_user.id:
+        raise HTTPException(status_code=403,detail="You cannot react to your own post")
+
+
+
     try:
         # Check if user already reacted to this post
         existing_reaction = (db.query(models.Reaction).filter(models.Reaction.post_id == post_id,
@@ -55,7 +56,10 @@ def set_reaction(
 
             # Same reaction -> do nothing
             if existing_reaction.reaction_value == reaction.value:
-                return {"message": "Reaction already exists"}
+                reaction_counts=get_reaction_counts([post_id],db)
+                return {"message":"Reaction already exists",
+                "like_count":reaction_counts[post_id]["like"],
+                "dislike_count":reaction_counts[post_id]["dislike"]}
             
             # Different reaction -> update
             existing_reaction.reaction_value = reaction.value
@@ -69,8 +73,10 @@ def set_reaction(
         db.flush()
 
         db.commit()
-
-        return {"message": "updated reaction counts"}
+        reaction_counts=get_reaction_counts([post_id],db)
+        return {"message":"Reaction updated successfully",
+                "like_count":reaction_counts[post_id]["like"],
+                "dislike_count":reaction_counts[post_id]["dislike"]}
     
 
     except IntegrityError:

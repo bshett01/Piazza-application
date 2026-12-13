@@ -116,9 +116,9 @@ def add_comment(
     comment,
 ):
     response = client.post(
-        f"/posts/{post_id}/comment",
+        f"/posts/{post_id}/comments",
         headers=auth_header(token),
-        json={"comment": comment},
+        json={"body": comment},
     )
 
     return response

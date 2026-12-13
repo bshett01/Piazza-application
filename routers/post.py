@@ -86,7 +86,7 @@ def create_post(
 	
 @router.get("", response_model=list[schemas.PostResponse],status_code=200)
 def get_posts(
-    topics: list[str] | None = Query(default=None),
+    topic: list[str] | None = Query(default=None),
     status: str | None =  Query(default=None),
     current_user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -95,8 +95,8 @@ def get_posts(
     try:
 
         #Check filters are valid
-        if topics:
-            valid_topics = get_valid_topics(topics, db)
+        if topic:
+            valid_topics = get_valid_topics(topic, db)
         if status and status not in valid_statuses:
             raise HTTPException(
                 status_code=422,
@@ -120,7 +120,7 @@ def get_posts(
         posts_query = db.query(models.Post)
 
         # Filter by topics
-        if topics:
+        if topic:
             posts_query = (
                 posts_query
                 .join(
@@ -131,7 +131,7 @@ def get_posts(
                     models.Topic,
                     models.PostTopic.topic_id == models.Topic.id,
                 )
-                .filter(models.Topic.topic_name.in_(topics))
+                .filter(models.Topic.topic_name.in_(topic))
                 .distinct()
             )
 
@@ -163,7 +163,7 @@ def get_posts(
         )
                     
 
-@router.get("/{post_id}", response_model=list[schemas.PostResponse],status_code=200)
+@router.get("/{post_id}", response_model=schemas.PostResponse,status_code=200)
 def get_post(
     post_id: int,
     current_user: models.User = Depends(get_current_user),
@@ -186,4 +186,8 @@ def get_post(
     if not post:
         raise HTTPException(status_code=404, detail="Post not found")
 
-    return build_post_response([post], db)
+    response= build_post_response([post], db)
+    if not response:
+        raise  HTTPException(status_code=422, detail="Error building response")
+    return response[0] #post is extracted from list
+    

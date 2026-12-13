@@ -1,14 +1,16 @@
 from fastapi import FastAPI
+from sqlalchemy.orm import sessionmaker
 
 import models
-from database import engine,SessionLocal
+from database import engine
 from routers import auth, comment, profile,post, reaction,topics,health
 from utils import seed_topics
 
 
 def create_app(db_engine=engine):
     models.Base.metadata.create_all(bind=db_engine)
-    db=SessionLocal()
+    Sessionfactory = sessionmaker(autocommit=False, autoflush=False, bind=db_engine)
+    db=Sessionfactory()
     try:
         seed_topics(db)
     finally:
@@ -25,6 +27,6 @@ def create_app(db_engine=engine):
 
     @app.get("/")
     def home():
-        return { "Piazza API Version 2 is running"}
+        return { "Piazza API Version is running"}
 
     return app

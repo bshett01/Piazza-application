@@ -80,7 +80,7 @@ def get_comments_by_post(post_ids: list[int], db: Session):
     comment_rows = (
         db.query(
             models.Comment.post_id,
-            models.Comment.comment,
+            models.Comment.body,
         )
         .filter(models.Comment.post_id.in_(post_ids))
         .all()
@@ -88,8 +88,8 @@ def get_comments_by_post(post_ids: list[int], db: Session):
 
     comments_by_post = defaultdict(list)
     #Build a dictionary or lookup table with post_id as key and list of comments as value
-    for post_id, comment in comment_rows:
-        comments_by_post[post_id].append(comment)
+    for post_id, body in comment_rows:
+        comments_by_post[post_id].append(body)
 
     return comments_by_post
 

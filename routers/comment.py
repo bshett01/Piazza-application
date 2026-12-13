@@ -11,10 +11,10 @@ from utils import as_utc,utc_now
 router = APIRouter()
 
 
-@router.post("/{post_id}/comment",response_model=schemas.CommentResponse,status_code=201)
+@router.post("/{post_id}/comments",response_model=schemas.CommentResponse,status_code=201)
 def add_comment(
     post_id: int,
-    comment: schemas.CommentCreate,
+    body: schemas.CommentCreate,
     current_user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -40,7 +40,7 @@ def add_comment(
     try:
 
         # Create a new comment
-        db_comment = models.Comment(post_id=post_id, author_id=current_user.id, comment=comment.comment)
+        db_comment = models.Comment(post_id=post_id, author_id=current_user.id, body=body.body)
         db.add(db_comment)
         db.commit()
         db.refresh(db_comment)

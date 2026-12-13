@@ -45,7 +45,7 @@ class Topic(Base):
 
     id = Column(Integer, primary_key=True,index=True)
 
-    topic_name = Column(String, nullable=False)
+    topic_name = Column(String, nullable=False,unique=True)
 
 class Reaction(Base):
     __tablename__ = "reaction"
@@ -58,6 +58,6 @@ class Comment(Base):
     id = Column(Integer, primary_key=True, index=True)
     post_id = Column(Integer, ForeignKey("post.id"), nullable=False)
     author_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    comment = Column(String, nullable=False)
-
+    body = Column(String, nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
