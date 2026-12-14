@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
       - name: piazza-api
-        image: bshett01/piazza-api:v3
+        image: bhoomi189/piazza-api:v3
 
         ports:
         - containerPort: 8000
